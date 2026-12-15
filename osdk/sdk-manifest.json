@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-news-hermes-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiNewsHermes",
+  "ontologySha256": "a9066a77cd73a805c7f23a0785b2699dab8c611185da5cb93da309f4d92ad97b",
+  "ontologyMetadataSha256": "c9c1ac2f0670c6d7fbf20beab84cb0d98aade0fa1b371f9573065a6fd3b747c0",
+  "sdkTreeSha256": "ac180f5b8b6c28488ce9fcffef0cede8458f96cabb4be8cb54b333c2cb3a6a21",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "9bff2eebe7247296656876ab88b7e5de85e55bce4c5779fcd32352315551a79a"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "fde3e1be0304e24d95e4516485a936070113a5c08bc7992de425e42f4af23b3d"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "44ce74f7a5711aba86122e9e8743773748cfbdc49f7efde62bc60ab1511aad72"
+    },
+    {
+      "path": "sdk/ontology/actions/activateHenshuuProfile.ts",
+      "sha256": "c1d24f0dcccac02303e3ece45010b479c1fcd106569de65ff9a1c73b6943aa62"
+    },
+    {
+      "path": "sdk/ontology/actions/collectFeedSource.ts",
+      "sha256": "f777fed8fc3d0d960e627be1678ae592b0395caac07d8863ab569aec55df3a50"
+    },
+    {
+      "path": "sdk/ontology/actions/enforceYakuwariRule.ts",
+      "sha256": "a30d7c7323b9aaee71c8dacc040fad50c736c858ce950919af70bb290ce56ea3"
+    },
+    {
+      "path": "sdk/ontology/actions/publishArticle.ts",
+      "sha256": "59bafd2f69959c71b6ff7014e760b65b090cb85c900a50ed3d7a2d7b022d341f"
+    },
+    {
+      "path": "sdk/ontology/actions/scoreArticleRelevance.ts",
+      "sha256": "3745977fda033732b2ee0e67b01c9fe9b97ed5fb5cfd77f4df310e757886e9b3"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "0ad091c4fb142a844d858e43ec545334418b8a8c60b3e395f64ed33eba59dc4a"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "66886377cc20b710bad702c7547c62f87acb7a9552a691c161f3ad0e566a9575"
+    },
+    {
+      "path": "sdk/ontology/objects/BunruiKata.ts",
+      "sha256": "64e0910498a5cb0eec89dd1cd25498b3f205abb687dc7d0dd1c03148df28e048"
+    },
+    {
+      "path": "sdk/ontology/objects/HenshuuProfile.ts",
+      "sha256": "927866ba3f8f068c7ff563f79714af4a3d53d4c61449679fdc6018471bf682e8"
+    },
+    {
+      "path": "sdk/ontology/objects/KijiHenshuu.ts",
+      "sha256": "afd81289d2539323df6da97d207f4a907e8acbe4240e7130544c8a8382acf7ea"
+    },
+    {
+      "path": "sdk/ontology/objects/KotobaDatomicGraph.ts",
+      "sha256": "e2145ea93a81ad230b35d29eb18fc222ef764fa618b86602d6c1c087d648db30"
+    },
+    {
+      "path": "sdk/ontology/objects/ShuuzouGenkai.ts",
+      "sha256": "f41aba78963e7d956d8d515d3855375648da9eada104afe823c10f13ccf581b5"
+    },
+    {
+      "path": "sdk/ontology/objects/YakuwariRule.ts",
+      "sha256": "d4b134aa5ffb0d267dfae4ccec235e79a82f0eba4ecc7ca0ae77a47e12567dea"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
