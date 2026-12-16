@@ -11,10 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace scoreArticleRelevance {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    bodyExcerpt: {
-      displayName: 'BodyExcerpt';
+    bodyDigest: {
+      displayName: 'BodyDigest';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -53,10 +59,16 @@ export namespace scoreArticleRelevance {
       nullable: true;
       type: 'boolean';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     publishedAt: {
       displayName: 'PublishedAt';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'timestamp';
     };
     relevanceScore: {
@@ -64,6 +76,18 @@ export namespace scoreArticleRelevance {
       multiplicity: false;
       nullable: true;
       type: 'double';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourceUrl: {
+      displayName: 'SourceUrl';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     title: {
       displayName: 'Title';
@@ -86,10 +110,12 @@ export namespace scoreArticleRelevance {
   };
 
   /**
-   * Recompute the relevance score for an article using the score.kotoba policy module.
+   * Recomputes the relevanceScore for an article against the active HenshuuProfile using the Kotoba scoring pipeline.
    */
   export interface Params {
-    readonly bodyExcerpt: ActionParam.PrimitiveType<'string'>;
+    readonly bodyDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -103,9 +129,15 @@ export namespace scoreArticleRelevance {
 
     readonly isPublished?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly publishedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly publishedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly relevanceScore?: ActionParam.PrimitiveType<'double'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sourceUrl: ActionParam.PrimitiveType<'string'>;
 
     readonly title: ActionParam.PrimitiveType<'string'>;
 
@@ -117,7 +149,7 @@ export namespace scoreArticleRelevance {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Recompute the relevance score for an article using the score.kotoba policy module.
+     * Recomputes the relevanceScore for an article against the active HenshuuProfile using the Kotoba scoring pipeline.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: scoreArticleRelevance.Params,
@@ -132,21 +164,25 @@ export namespace scoreArticleRelevance {
 }
 
 /**
- * Recompute the relevance score for an article using the score.kotoba policy module.
+ * Recomputes the relevanceScore for an article against the active HenshuuProfile using the Kotoba scoring pipeline.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} bodyExcerpt
+ * @param {ActionParam.PrimitiveType<"string">} bodyDigest
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isPublished]
- * @param {ActionParam.PrimitiveType<"timestamp">} publishedAt
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [publishedAt]
  * @param {ActionParam.PrimitiveType<"double">} [relevanceScore]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} sourceUrl
  * @param {ActionParam.PrimitiveType<"string">} title
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -154,7 +190,7 @@ export namespace scoreArticleRelevance {
 export interface scoreArticleRelevance extends ActionDefinition<scoreArticleRelevance.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'scoreArticleRelevance';
-    description: 'Recompute the relevance score for an article using the score.kotoba policy module.';
+    description: 'Recomputes the relevanceScore for an article against the active HenshuuProfile using the Kotoba scoring pipeline.';
     displayName: 'Score Article Relevance';
     modifiedEntities: {
       KijiHenshuu: {

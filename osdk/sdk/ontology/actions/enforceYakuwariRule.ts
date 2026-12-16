@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace enforceYakuwariRule {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    assignedRole: {
+      displayName: 'AssignedRole';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,23 +53,29 @@ export namespace enforceYakuwariRule {
       nullable: false;
       type: 'string';
     };
-    isEnforced: {
-      displayName: 'IsEnforced';
+    isActive: {
+      displayName: 'IsActive';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
     };
-    ruleName: {
-      displayName: 'RuleName';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    ruleLabel: {
+      displayName: 'RuleLabel';
       multiplicity: false;
       nullable: false;
       type: 'string';
-    };
-    threshold: {
-      displayName: 'Threshold';
-      multiplicity: false;
-      nullable: false;
-      type: 'double';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -74,9 +92,13 @@ export namespace enforceYakuwariRule {
   };
 
   /**
-   * Toggle enforcement of a scoring or filtering rule against incoming articles.
+   * Validates and enforces a YakuwariRule assignment, verifying the validationDigest matches the current configuration state.
    */
   export interface Params {
+    readonly assignedRole: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -87,11 +109,13 @@ export namespace enforceYakuwariRule {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isEnforced: ActionParam.PrimitiveType<'boolean'>;
+    readonly isActive: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly ruleName: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly threshold: ActionParam.PrimitiveType<'double'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly ruleLabel: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -101,7 +125,7 @@ export namespace enforceYakuwariRule {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Toggle enforcement of a scoring or filtering rule against incoming articles.
+     * Validates and enforces a YakuwariRule assignment, verifying the validationDigest matches the current configuration state.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: enforceYakuwariRule.Params,
@@ -116,27 +140,30 @@ export namespace enforceYakuwariRule {
 }
 
 /**
- * Toggle enforcement of a scoring or filtering rule against incoming articles.
+ * Validates and enforces a YakuwariRule assignment, verifying the validationDigest matches the current configuration state.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} assignedRole
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isEnforced
- * @param {ActionParam.PrimitiveType<"string">} ruleName
- * @param {ActionParam.PrimitiveType<"double">} threshold
+ * @param {ActionParam.PrimitiveType<"boolean">} isActive
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} ruleLabel
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface enforceYakuwariRule extends ActionDefinition<enforceYakuwariRule.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'enforceYakuwariRule';
-    description: 'Toggle enforcement of a scoring or filtering rule against incoming articles.';
+    description: 'Validates and enforces a YakuwariRule assignment, verifying the validationDigest matches the current configuration state.';
     displayName: 'Enforce Yakuwari Rule';
     modifiedEntities: {
       YakuwariRule: {

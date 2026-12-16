@@ -17,28 +17,32 @@ import type {
 
 export namespace BunruiKata {
   export type PropertyKeys =
-    | 'categoryCode'
+    | 'canonicalTargetId'
     | 'categoryLabel'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'isActive'
+    | 'ontologyVerificationState'
+    | 'parentCategoryId'
+    | 'repositoryAnchorId'
     | 'sortOrder'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly category: $SingleLinkAccessor<KijiHenshuu>;
+    readonly classificationCategories: $SingleLinkAccessor<KijiHenshuu>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CategoryCode'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly categoryCode: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -75,6 +79,30 @@ export namespace BunruiKata {
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'IsActive'
+     */
+    readonly isActive: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ParentCategoryId'
+     */
+    readonly parentCategoryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -123,8 +151,8 @@ export interface BunruiKata extends $ObjectTypeDefinition {
     strictProps: BunruiKata.StrictProps;
     requiredProps: 'entityId';
     apiName: 'BunruiKata';
-    description: 'A classification category used to organize articles within the taxonomy system.';
-    displayName: 'Taxonomy Category';
+    description: 'A taxonomy category used to classify ingested articles within the Hermes pipeline.';
+    displayName: 'Bunrui Kata (Classification Category)';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -132,13 +160,13 @@ export interface BunruiKata extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      category: $ObjectMetadata.Link<KijiHenshuu, false>;
+      classificationCategories: $ObjectMetadata.Link<KijiHenshuu, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -147,9 +175,9 @@ export interface BunruiKata extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CategoryCode'
+       *   display name: 'CanonicalTargetId'
        */
-      categoryCode: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -186,6 +214,30 @@ export interface BunruiKata extends $ObjectTypeDefinition {
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'IsActive'
+       */
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ParentCategoryId'
+       */
+      parentCategoryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

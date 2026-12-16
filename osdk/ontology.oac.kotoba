@@ -6,111 +6,131 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-news-hermes")
   (:iri-base "https://itonami.cloud/ns/itonami-news-hermes#")
-
-  (class :itonami-news-hermes/ShuuzouGenkai
-    (:extends [:kotoba/Resource])
-    (:implements [:itonami-news-hermes/DomainGovernedArtifact])
-    (:primary-key :itonami-news-hermes/entityId)
-    (:required [:itonami-news-hermes/entityId :itonami-news-hermes/feedUrl :itonami-news-hermes/sourceName :itonami-news-hermes/isActive :itonami-news-hermes/lastPolledAt])
-    (:invariant "A ShuuzouGenkai must have a valid feedUrl and cannot be deactivated while its driving HenshuuProfile is active.")
-    (:meaning "upstream-feed-entity"))
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :itonami-news-hermes/KijiHenshuu
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-news-hermes/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :itonami-news-hermes/entityId)
-    (:required [:itonami-news-hermes/entityId :itonami-news-hermes/title :itonami-news-hermes/bodyExcerpt :itonami-news-hermes/publishedAt :itonami-news-hermes/relevanceScore :itonami-news-hermes/isPublished])
-    (:invariant "An article's relevanceScore must be in [0.0, 1.0] and is only recomputable when the article is not yet published.")
-    (:meaning "article-entity"))
+    (:required [:itonami-news-hermes/entityId :itonami-news-hermes/title :itonami-news-hermes/bodyDigest :itonami-news-hermes/sourceUrl :itonami-news-hermes/relevanceScore :itonami-news-hermes/isPublished :itonami-news-hermes/publishedAt])
+    (:invariant "An article cannot transition to published state unless its relevanceScore meets or exceeds the scoreThreshold of its governing HenshuuProfil")
+    (:meaning "governed-lifecycle"))
 
   (class :itonami-news-hermes/BunruiKata
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-news-hermes/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :itonami-news-hermes/entityId)
-    (:required [:itonami-news-hermes/entityId :itonami-news-hermes/categoryLabel :itonami-news-hermes/categoryCode :itonami-news-hermes/sortOrder])
-    (:invariant "Each BunruiKata categoryCode must be globally unique across all categories in the graph.")
-    (:meaning "taxonomy-entity"))
+    (:required [:itonami-news-hermes/entityId :itonami-news-hermes/categoryLabel :itonami-news-hermes/parentCategoryId :itonami-news-hermes/isActive :itonami-news-hermes/sortOrder])
+    (:invariant "Every BunruiKata assigned to a KijiHenshuu must be active (isActive = true) at the time of classification.")
+    (:meaning "structural-invariant"))
 
   (class :itonami-news-hermes/HenshuuProfile
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-news-hermes/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :itonami-news-hermes/entityId)
-    (:required [:itonami-news-hermes/entityId :itonami-news-hermes/profileName :itonami-news-hermes/cronSchedule :itonami-news-hermes/policyVersion :itonami-news-hermes/isEnabled])
-    (:invariant "A HenshuuProfile's cronSchedule must be a valid 5-field cron expression and cannot be modified while isEnabled is true.")
-    (:meaning "runtime-profile-entity"))
+    (:required [:itonami-news-hermes/entityId :itonami-news-hermes/profileName :itonami-news-hermes/scoreThreshold :itonami-news-hermes/isActive :itonami-news-hermes/activatedAt])
+    (:invariant "At most one HenshuuProfile may be active at any given time within a Hermes instance.")
+    (:meaning "governance-invariant"))
 
-  (class :itonami-news-hermes/KotobaDatomicGraph
+  (class :itonami-news-hermes/ShuuzouGenkai
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-news-hermes/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :itonami-news-hermes/entityId)
-    (:required [:itonami-news-hermes/entityId :itonami-news-hermes/graphCid :itonami-news-hermes/datomicNsid :itonami-news-hermes/backendUrl :itonami-news-hermes/actorDid])
-    (:invariant "The graphCid must be a valid CIDv1 string and the backendUrl must resolve to a reachable kotobase endpoint.")
-    (:meaning "graph-storage-entity"))
+    (:required [:itonami-news-hermes/entityId :itonami-news-hermes/boundaryLabel :itonami-news-hermes/maxDepth :itonami-news-hermes/rateLimitPerHour :itonami-news-hermes/isEnforced])
+    (:invariant "Feed collection requests must not exceed the rateLimitPerHour defined by the active ShuuzouGenkai boundary.")
+    (:meaning "operational-invariant"))
 
   (class :itonami-news-hermes/YakuwariRule
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-news-hermes/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :itonami-news-hermes/entityId)
-    (:required [:itonami-news-hermes/entityId :itonami-news-hermes/ruleName :itonami-news-hermes/threshold :itonami-news-hermes/isEnforced])
-    (:invariant "A YakuwariRule's threshold must be between 0.0 and 1.0 inclusive, and enforcement cannot be toggled while a collection cycle is in progress.")
-    (:meaning "policy-rule-entity"))
+    (:required [:itonami-news-hermes/entityId :itonami-news-hermes/ruleLabel :itonami-news-hermes/assignedRole :itonami-news-hermes/isActive])
+    (:invariant "A YakuwariRule can only be enforced when its validationDigest matches the SHA-256 of the current profile configuration.")
+    (:meaning "security-invariant"))
 
-  (relation :itonami-news-hermes/shuuzouGenkaiHasKiji
-    (:from :itonami-news-hermes/ShuuzouGenkai)
-    (:to :itonami-news-hermes/KijiHenshuu)
-    (:foreign-key :itonami-news-hermes/entityId))
+  (class :itonami-news-hermes/KotobaDatomicGraph
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-news-hermes/entityId)
+    (:required [:itonami-news-hermes/entityId :itonami-news-hermes/graphLabel :itonami-news-hermes/backendUrl :itonami-news-hermes/tenantNsid :itonami-news-hermes/lastSyncedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A reference to the Kotoba Datomic graph surface that backs the Hermes ontology, used for read and transact operations."))
 
-  (relation :itonami-news-hermes/kijiBelongsToBunrui
+  (relation :itonami-news-hermes/classifiedByBunrui
     (:from :itonami-news-hermes/KijiHenshuu)
     (:to :itonami-news-hermes/BunruiKata)
     (:foreign-key :itonami-news-hermes/entityId))
 
-  (relation :itonami-news-hermes/henshuuProfileDrivesShuuzou
-    (:from :itonami-news-hermes/HenshuuProfile)
+  (relation :itonami-news-hermes/governedByHenshuu
+    (:from :itonami-news-hermes/KijiHenshuu)
+    (:to :itonami-news-hermes/HenshuuProfile)
+    (:foreign-key :itonami-news-hermes/entityId))
+
+  (relation :itonami-news-hermes/scopedByShuuzou
+    (:from :itonami-news-hermes/KijiHenshuu)
     (:to :itonami-news-hermes/ShuuzouGenkai)
     (:foreign-key :itonami-news-hermes/entityId))
 
-  (relation :itonami-news-hermes/kotobaGraphStoresKiji
-    (:from :itonami-news-hermes/KotobaDatomicGraph)
-    (:to :itonami-news-hermes/KijiHenshuu)
+  (relation :itonami-news-hermes/assignedByYakuwari
+    (:from :itonami-news-hermes/HenshuuProfile)
+    (:to :itonami-news-hermes/YakuwariRule)
     (:foreign-key :itonami-news-hermes/entityId))
 
-  (relation :itonami-news-hermes/yakuwariRuleGatesKiji
-    (:from :itonami-news-hermes/YakuwariRule)
-    (:to :itonami-news-hermes/KijiHenshuu)
+  (relation :itonami-news-hermes/backedByKotoba
+    (:from :itonami-news-hermes/HenshuuProfile)
+    (:to :itonami-news-hermes/KotobaDatomicGraph)
     (:foreign-key :itonami-news-hermes/entityId))
 
-  (action :itonami-news-hermes/collect-feed-source
-    (:target :itonami-news-hermes/ShuuzouGenkai)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Register or update an RSS/Atom feed source for Hermes collection."))
+  (cross-relation :itonami-news-hermes/itonamiNewsHermesToRepositoryAnchor
+    (:from :itonami-news-hermes/KijiHenshuu)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :itonami-news-hermes/repositoryAnchorId))
 
-  (action :itonami-news-hermes/score-article-relevance
-    (:target :itonami-news-hermes/KijiHenshuu)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Recompute the relevance score for an article using the score.kotoba policy module."))
+  (cross-relation :itonami-news-hermes/itonamiNewsHermesToCanonicalParent
+    (:from :itonami-news-hermes/KijiHenshuu)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :itonami-news-hermes/canonicalTargetId))
 
   (action :itonami-news-hermes/publish-article
     (:target :itonami-news-hermes/KijiHenshuu)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Mark an article as published and propagate it to the news surface."))
+    (:meaning "Marks an article as published, sets the publishedAt timestamp, and validates that the relevanceScore meets the governing HenshuuProfile threshold."))
+
+  (action :itonami-news-hermes/score-article-relevance
+    (:target :itonami-news-hermes/KijiHenshuu)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Recomputes the relevanceScore for an article against the active HenshuuProfile using the Kotoba scoring pipeline."))
 
   (action :itonami-news-hermes/activate-henshuu-profile
     (:target :itonami-news-hermes/HenshuuProfile)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Enable a Hermes profile to begin scheduled collection and policy enforcement."))
+    (:meaning "Activates an editorial profile, deactivating any previously active profile and recording the activation timestamp."))
+
+  (action :itonami-news-hermes/collect-feed-source
+    (:target :itonami-news-hermes/ShuuzouGenkai)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Triggers feed collection within a ShuuzouGenkai boundary, respecting rate limits and depth constraints."))
 
   (action :itonami-news-hermes/enforce-yakuwari-rule
     (:target :itonami-news-hermes/YakuwariRule)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Toggle enforcement of a scoring or filtering rule against incoming articles."))
+    (:meaning "Validates and enforces a YakuwariRule assignment, verifying the validationDigest matches the current configuration state."))
 
 )

@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { KijiHenshuu } from './KijiHenshuu.js';
+import type { HenshuuProfile } from './HenshuuProfile.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,29 +17,26 @@ import type {
 
 export namespace KotobaDatomicGraph {
   export type PropertyKeys =
-    | 'actorDid'
     | 'backendUrl'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'datomicNsid'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'graphCid'
+    | 'graphLabel'
+    | 'lastSyncedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'tenantNsid'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly storedArticles: KijiHenshuu.ObjectSet;
+    readonly graphReferences: $SingleLinkAccessor<HenshuuProfile>;
   }
 
   export interface Props {
-    /**
-     *   property status: active
-     *
-     *   display name: 'ActorDid'
-     */
-    readonly actorDid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -49,15 +46,15 @@ export namespace KotobaDatomicGraph {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DatomicNsid'
+     *   display name: 'CreatedAt'
      */
-    readonly datomicNsid: $PropType['string'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -85,9 +82,33 @@ export namespace KotobaDatomicGraph {
     /**
      *   property status: active
      *
-     *   display name: 'GraphCid'
+     *   display name: 'GraphLabel'
      */
-    readonly graphCid: $PropType['string'] | undefined;
+    readonly graphLabel: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'LastSyncedAt'
+     */
+    readonly lastSyncedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TenantNsid'
+     */
+    readonly tenantNsid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +151,7 @@ export interface KotobaDatomicGraph extends $ObjectTypeDefinition {
     strictProps: KotobaDatomicGraph.StrictProps;
     requiredProps: 'entityId';
     apiName: 'KotobaDatomicGraph';
-    description: 'The Datomic-backed knowledge graph managed through the kotobase.net proxy surface.';
+    description: 'A reference to the Kotoba Datomic graph surface that backs the Hermes ontology, used for read and transact operations.';
     displayName: 'Kotoba Datomic Graph';
     icon: {
       type: 'blueprint';
@@ -139,24 +160,18 @@ export interface KotobaDatomicGraph extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      storedArticles: $ObjectMetadata.Link<KijiHenshuu, true>;
+      graphReferences: $ObjectMetadata.Link<HenshuuProfile, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
-      /**
-       *   property status: active
-       *
-       *   display name: 'ActorDid'
-       */
-      actorDid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -166,15 +181,15 @@ export interface KotobaDatomicGraph extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DatomicNsid'
+       *   display name: 'CreatedAt'
        */
-      datomicNsid: $PropertyDef<'string', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -202,9 +217,33 @@ export interface KotobaDatomicGraph extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GraphCid'
+       *   display name: 'GraphLabel'
        */
-      graphCid: $PropertyDef<'string', 'nullable', 'single'>;
+      graphLabel: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'LastSyncedAt'
+       */
+      lastSyncedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TenantNsid'
+       */
+      tenantNsid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

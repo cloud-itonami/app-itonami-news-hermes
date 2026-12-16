@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,97 +34,119 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-news-hermes under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
-export const objShuuzouGenkai = defineObject({
-  apiName: "ShuuzouGenkai",
-  displayName: "Collection Source",
-  pluralDisplayName: "Collection Sources",
-  description: "An upstream RSS or Atom feed that Hermes polls for new articles.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    feedUrl: str(),
-    sourceName: str(),
-    isActive: bool(),
-    lastPolledAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
 export const objKijiHenshuu = defineObject({
   apiName: "KijiHenshuu",
-  displayName: "Article Record",
-  pluralDisplayName: "Article Records",
-  description: "A single news article ingested from a collection source and stored in the Datomic graph.",
+  displayName: "Kiji Henshuu (Edited Article)",
+  pluralDisplayName: "Kiji Henshuu (Edited Article)s",
+  description: "A news article record managed through the Hermes editorial pipeline, carrying classification, scoring, and publication state.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     title: str(),
-    bodyExcerpt: str(),
-    publishedAt: ts(),
+    bodyDigest: str(),
+    sourceUrl: str(),
     relevanceScore: dbl(),
     isPublished: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    publishedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -129,21 +154,25 @@ export const objKijiHenshuu = defineObject({
 
 export const objBunruiKata = defineObject({
   apiName: "BunruiKata",
-  displayName: "Taxonomy Category",
-  pluralDisplayName: "Taxonomy Categorys",
-  description: "A classification category used to organize articles within the taxonomy system.",
+  displayName: "Bunrui Kata (Classification Category)",
+  pluralDisplayName: "Bunrui Kata (Classification Category)s",
+  description: "A taxonomy category used to classify ingested articles within the Hermes pipeline.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     categoryLabel: str(),
-    categoryCode: str(),
+    parentCategoryId: str(),
+    isActive: bool(),
     sortOrder: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -151,22 +180,76 @@ export const objBunruiKata = defineObject({
 
 export const objHenshuuProfile = defineObject({
   apiName: "HenshuuProfile",
-  displayName: "Henshuu Profile",
-  pluralDisplayName: "Henshuu Profiles",
-  description: "A Hermes runtime profile containing collection schedules, source lists, and policy configuration.",
+  displayName: "Henshuu Profile (Editorial Profile)",
+  pluralDisplayName: "Henshuu Profile (Editorial Profile)s",
+  description: "An editorial profile that governs how articles are scored, filtered, and published for a given Hermes instance.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     profileName: str(),
-    cronSchedule: str(),
-    policyVersion: str(),
-    isEnabled: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    scoreThreshold: dbl(),
+    isActive: bool(),
+    activatedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objShuuzouGenkai = defineObject({
+  apiName: "ShuuzouGenkai",
+  displayName: "Shuuzou Genkai (Collection Boundary)",
+  pluralDisplayName: "Shuuzou Genkai (Collection Boundary)s",
+  description: "A boundary definition that constrains the scope of feed collection and source ingestion for the Hermes pipeline.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    boundaryLabel: str(),
+    maxDepth: int(),
+    rateLimitPerHour: int(),
+    isEnforced: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objYakuwariRule = defineObject({
+  apiName: "YakuwariRule",
+  displayName: "Yakuwari Rule (Role Assignment Rule)",
+  pluralDisplayName: "Yakuwari Rule (Role Assignment Rule)s",
+  description: "A rule that assigns editorial roles and permissions to articles or profiles within the Hermes governance layer.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    ruleLabel: str(),
+    assignedRole: str(),
+    isActive: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -176,173 +259,200 @@ export const objKotobaDatomicGraph = defineObject({
   apiName: "KotobaDatomicGraph",
   displayName: "Kotoba Datomic Graph",
   pluralDisplayName: "Kotoba Datomic Graphs",
-  description: "The Datomic-backed knowledge graph managed through the kotobase.net proxy surface.",
+  description: "A reference to the Kotoba Datomic graph surface that backs the Hermes ontology, used for read and transact operations.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    graphCid: str(),
-    datomicNsid: str(),
+    graphLabel: str(),
     backendUrl: str(),
-    actorDid: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    tenantNsid: str(),
+    lastSyncedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objYakuwariRule = defineObject({
-  apiName: "YakuwariRule",
-  displayName: "Yakuwari Rule",
-  pluralDisplayName: "Yakuwari Rules",
-  description: "A scoring or filtering rule defined in the yakuwari.edn configuration that governs article promotion.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    ruleName: str(),
-    threshold: dbl(),
-    isEnforced: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const linkShuuzouGenkaiHasKiji = defineLink({
-  apiName: "shuuzouGenkaiHasKiji",
-  one: {
-    object: objShuuzouGenkai,
-    metadata: {
-      apiName: "collectedArticles",
-      displayName: "collectedArticles",
-      pluralDisplayName: "collectedArticles",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objKijiHenshuu,
-    metadata: {
-      apiName: "sourceFeed",
-      displayName: "sourceFeed",
-      pluralDisplayName: "sourceFeed",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkKijiBelongsToBunrui = defineLink({
-  apiName: "kijiBelongsToBunrui",
+export const linkClassifiedByBunrui = defineLink({
+  apiName: "classifiedByBunrui",
   one: {
     object: objKijiHenshuu,
     metadata: {
-      apiName: "categorizedArticles",
-      displayName: "categorizedArticles",
-      pluralDisplayName: "categorizedArticles",
+      apiName: "classifiedArticles",
+      displayName: "classifiedArticles",
+      pluralDisplayName: "classifiedArticles",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objBunruiKata,
     metadata: {
-      apiName: "category",
-      displayName: "category",
-      pluralDisplayName: "category",
+      apiName: "classificationCategories",
+      displayName: "classificationCategories",
+      pluralDisplayName: "classificationCategories",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkHenshuuProfileDrivesShuuzou = defineLink({
-  apiName: "henshuuProfileDrivesShuuzou",
+export const linkGovernedByHenshuu = defineLink({
+  apiName: "governedByHenshuu",
   one: {
+    object: objKijiHenshuu,
+    metadata: {
+      apiName: "governedArticles",
+      displayName: "governedArticles",
+      pluralDisplayName: "governedArticles",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
     object: objHenshuuProfile,
     metadata: {
-      apiName: "managedSources",
-      displayName: "managedSources",
-      pluralDisplayName: "managedSources",
+      apiName: "governingProfiles",
+      displayName: "governingProfiles",
+      pluralDisplayName: "governingProfiles",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkScopedByShuuzou = defineLink({
+  apiName: "scopedByShuuzou",
+  one: {
+    object: objKijiHenshuu,
+    metadata: {
+      apiName: "scopedArticles",
+      displayName: "scopedArticles",
+      pluralDisplayName: "scopedArticles",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objShuuzouGenkai,
     metadata: {
-      apiName: "drivingProfile",
-      displayName: "drivingProfile",
-      pluralDisplayName: "drivingProfile",
+      apiName: "collectionBoundaries",
+      displayName: "collectionBoundaries",
+      pluralDisplayName: "collectionBoundaries",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkKotobaGraphStoresKiji = defineLink({
-  apiName: "kotobaGraphStoresKiji",
+export const linkAssignedByYakuwari = defineLink({
+  apiName: "assignedByYakuwari",
   one: {
-    object: objKotobaDatomicGraph,
+    object: objHenshuuProfile,
     metadata: {
-      apiName: "storedArticles",
-      displayName: "storedArticles",
-      pluralDisplayName: "storedArticles",
+      apiName: "assignedProfiles",
+      displayName: "assignedProfiles",
+      pluralDisplayName: "assignedProfiles",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objKijiHenshuu,
-    metadata: {
-      apiName: "hostingGraph",
-      displayName: "hostingGraph",
-      pluralDisplayName: "hostingGraph",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkYakuwariRuleGatesKiji = defineLink({
-  apiName: "yakuwariRuleGatesKiji",
-  one: {
     object: objYakuwariRule,
     metadata: {
-      apiName: "gatedArticles",
-      displayName: "gatedArticles",
-      pluralDisplayName: "gatedArticles",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objKijiHenshuu,
-    metadata: {
-      apiName: "governingRule",
-      displayName: "governingRule",
-      pluralDisplayName: "governingRule",
+      apiName: "roleAssignmentRules",
+      displayName: "roleAssignmentRules",
+      pluralDisplayName: "roleAssignmentRules",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const actionCollectFeedSource = defineCreateObjectAction({
-  objectType: objShuuzouGenkai,
-  apiName: "collect-feed-source",
-  displayName: "Collect Feed Source",
-  description: "Register or update an RSS/Atom feed source for Hermes collection.",
+export const linkBackedByKotoba = defineLink({
+  apiName: "backedByKotoba",
+  one: {
+    object: objHenshuuProfile,
+    metadata: {
+      apiName: "backedProfiles",
+      displayName: "backedProfiles",
+      pluralDisplayName: "backedProfiles",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objKotobaDatomicGraph,
+    metadata: {
+      apiName: "graphReferences",
+      displayName: "graphReferences",
+      pluralDisplayName: "graphReferences",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "itonamiNewsHermesToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiNewsHermesGovernedRecords",
+      displayName: "itonamiNewsHermesGovernedRecords",
+      pluralDisplayName: "itonamiNewsHermesGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objKijiHenshuu,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "itonamiNewsHermesToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiNewsHermesDomainItems",
+      displayName: "itonamiNewsHermesDomainItems",
+      pluralDisplayName: "itonamiNewsHermesDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objKijiHenshuu,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionPublishArticle = defineCreateObjectAction({
+  objectType: objKijiHenshuu,
+  apiName: "publish-article",
+  displayName: "Publish Article",
+  description: "Marks an article as published, sets the publishedAt timestamp, and validates that the relevanceScore meets the governing HenshuuProfile threshold.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    feedUrl: reqStr(),
-    sourceName: reqStr(),
-    isActive: reqBool(),
+    title: reqStr(),
+    bodyDigest: reqStr(),
+    sourceUrl: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -355,32 +465,13 @@ export const actionScoreArticleRelevance = defineCreateObjectAction({
   objectType: objKijiHenshuu,
   apiName: "score-article-relevance",
   displayName: "Score Article Relevance",
-  description: "Recompute the relevance score for an article using the score.kotoba policy module.",
+  description: "Recomputes the relevanceScore for an article against the active HenshuuProfile using the Kotoba scoring pipeline.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     title: reqStr(),
-    bodyExcerpt: reqStr(),
-    publishedAt: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionPublishArticle = defineCreateObjectAction({
-  objectType: objKijiHenshuu,
-  apiName: "publish-article",
-  displayName: "Publish Article",
-  description: "Mark an article as published and propagate it to the news surface.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    title: reqStr(),
-    bodyExcerpt: reqStr(),
-    publishedAt: reqTs(),
+    bodyDigest: reqStr(),
+    sourceUrl: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -393,13 +484,32 @@ export const actionActivateHenshuuProfile = defineCreateObjectAction({
   objectType: objHenshuuProfile,
   apiName: "activate-henshuu-profile",
   displayName: "Activate Henshuu Profile",
-  description: "Enable a Hermes profile to begin scheduled collection and policy enforcement.",
+  description: "Activates an editorial profile, deactivating any previously active profile and recording the activation timestamp.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     profileName: reqStr(),
-    cronSchedule: reqStr(),
-    policyVersion: reqStr(),
+    scoreThreshold: reqDbl(),
+    isActive: reqBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionCollectFeedSource = defineCreateObjectAction({
+  objectType: objShuuzouGenkai,
+  apiName: "collect-feed-source",
+  displayName: "Collect Feed Source",
+  description: "Triggers feed collection within a ShuuzouGenkai boundary, respecting rate limits and depth constraints.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    boundaryLabel: reqStr(),
+    maxDepth: reqInt(),
+    rateLimitPerHour: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -412,13 +522,13 @@ export const actionEnforceYakuwariRule = defineCreateObjectAction({
   objectType: objYakuwariRule,
   apiName: "enforce-yakuwari-rule",
   displayName: "Enforce Yakuwari Rule",
-  description: "Toggle enforcement of a scoring or filtering rule against incoming articles.",
+  description: "Validates and enforces a YakuwariRule assignment, verifying the validationDigest matches the current configuration state.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    ruleName: reqStr(),
-    threshold: reqDbl(),
-    isEnforced: reqBool(),
+    ruleLabel: reqStr(),
+    assignedRole: reqStr(),
+    isActive: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

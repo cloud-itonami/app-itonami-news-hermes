@@ -1,7 +1,9 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ShuuzouGenkai } from './ShuuzouGenkai.js';
+import type { KijiHenshuu } from './KijiHenshuu.js';
+import type { YakuwariRule } from './YakuwariRule.js';
+import type { KotobaDatomicGraph } from './KotobaDatomicGraph.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,35 +19,46 @@ import type {
 
 export namespace HenshuuProfile {
   export type PropertyKeys =
+    | 'activatedAt'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'cronSchedule'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isEnabled'
-    | 'policyVersion'
+    | 'isActive'
+    | 'ontologyVerificationState'
     | 'profileName'
+    | 'repositoryAnchorId'
+    | 'scoreThreshold'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly managedSources: ShuuzouGenkai.ObjectSet;
+    readonly assignedProfiles: YakuwariRule.ObjectSet;
+    readonly backedProfiles: KotobaDatomicGraph.ObjectSet;
+    readonly governingProfiles: $SingleLinkAccessor<KijiHenshuu>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'ActivatedAt'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly activatedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CronSchedule'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly cronSchedule: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CreatedAt'
+     */
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -73,21 +86,33 @@ export namespace HenshuuProfile {
     /**
      *   property status: active
      *
-     *   display name: 'IsEnabled'
+     *   display name: 'IsActive'
      */
-    readonly isEnabled: $PropType['boolean'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PolicyVersion'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly policyVersion: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'ProfileName'
      */
     readonly profileName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ScoreThreshold'
+     */
+    readonly scoreThreshold: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -130,8 +155,8 @@ export interface HenshuuProfile extends $ObjectTypeDefinition {
     strictProps: HenshuuProfile.StrictProps;
     requiredProps: 'entityId';
     apiName: 'HenshuuProfile';
-    description: 'A Hermes runtime profile containing collection schedules, source lists, and policy configuration.';
-    displayName: 'Henshuu Profile';
+    description: 'An editorial profile that governs how articles are scored, filtered, and published for a given Hermes instance.';
+    displayName: 'Henshuu Profile (Editorial Profile)';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -139,13 +164,15 @@ export interface HenshuuProfile extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      managedSources: $ObjectMetadata.Link<ShuuzouGenkai, true>;
+      assignedProfiles: $ObjectMetadata.Link<YakuwariRule, true>;
+      backedProfiles: $ObjectMetadata.Link<KotobaDatomicGraph, true>;
+      governingProfiles: $ObjectMetadata.Link<KijiHenshuu, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,15 +181,21 @@ export interface HenshuuProfile extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'ActivatedAt'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      activatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CronSchedule'
+       *   display name: 'CanonicalTargetId'
        */
-      cronSchedule: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CreatedAt'
+       */
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,21 +223,33 @@ export interface HenshuuProfile extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsEnabled'
+       *   display name: 'IsActive'
        */
-      isEnabled: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PolicyVersion'
+       *   display name: 'OntologyVerificationState'
        */
-      policyVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'ProfileName'
        */
       profileName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ScoreThreshold'
+       */
+      scoreThreshold: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *

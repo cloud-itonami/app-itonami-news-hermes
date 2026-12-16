@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { KijiHenshuu } from './KijiHenshuu.js';
+import type { HenshuuProfile } from './HenshuuProfile.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,22 +17,37 @@ import type {
 
 export namespace YakuwariRule {
   export type PropertyKeys =
+    | 'assignedRole'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isEnforced'
-    | 'ruleName'
-    | 'threshold'
+    | 'isActive'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'ruleLabel'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly gatedArticles: KijiHenshuu.ObjectSet;
+    readonly roleAssignmentRules: $SingleLinkAccessor<HenshuuProfile>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'AssignedRole'
+     */
+    readonly assignedRole: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -66,21 +81,27 @@ export namespace YakuwariRule {
     /**
      *   property status: active
      *
-     *   display name: 'IsEnforced'
+     *   display name: 'IsActive'
      */
-    readonly isEnforced: $PropType['boolean'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RuleName'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly ruleName: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Threshold'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly threshold: $PropType['double'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RuleLabel'
+     */
+    readonly ruleLabel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -123,8 +144,8 @@ export interface YakuwariRule extends $ObjectTypeDefinition {
     strictProps: YakuwariRule.StrictProps;
     requiredProps: 'entityId';
     apiName: 'YakuwariRule';
-    description: 'A scoring or filtering rule defined in the yakuwari.edn configuration that governs article promotion.';
-    displayName: 'Yakuwari Rule';
+    description: 'A rule that assigns editorial roles and permissions to articles or profiles within the Hermes governance layer.';
+    displayName: 'Yakuwari Rule (Role Assignment Rule)';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -132,18 +153,30 @@ export interface YakuwariRule extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      gatedArticles: $ObjectMetadata.Link<KijiHenshuu, true>;
+      roleAssignmentRules: $ObjectMetadata.Link<HenshuuProfile, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'AssignedRole'
+       */
+      assignedRole: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -177,21 +210,27 @@ export interface YakuwariRule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsEnforced'
+       *   display name: 'IsActive'
        */
-      isEnforced: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RuleName'
+       *   display name: 'OntologyVerificationState'
        */
-      ruleName: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Threshold'
+       *   display name: 'RepositoryAnchorId'
        */
-      threshold: $PropertyDef<'double', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RuleLabel'
+       */
+      ruleLabel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

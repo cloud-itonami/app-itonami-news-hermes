@@ -12,9 +12,11 @@ export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
   BunruiKata,
+  RepositoryAnchor,
   HenshuuProfile,
   KijiHenshuu,
   KotobaDatomicGraph,
+  SekaiShushuDomain,
   ShuuzouGenkai,
   YakuwariRule,
 } from './ontology/objects.js';
