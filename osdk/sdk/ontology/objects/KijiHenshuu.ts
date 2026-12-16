@@ -1,10 +1,11 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ShuuzouGenkai } from './ShuuzouGenkai.js';
 import type { BunruiKata } from './BunruiKata.js';
-import type { KotobaDatomicGraph } from './KotobaDatomicGraph.js';
-import type { YakuwariRule } from './YakuwariRule.js';
+import type { HenshuuProfile } from './HenshuuProfile.js';
+import type { ShuuzouGenkai } from './ShuuzouGenkai.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,33 +21,44 @@ import type {
 
 export namespace KijiHenshuu {
   export type PropertyKeys =
-    | 'bodyExcerpt'
+    | 'bodyDigest'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isPublished'
+    | 'ontologyVerificationState'
     | 'publishedAt'
     | 'relevanceScore'
+    | 'repositoryAnchorId'
+    | 'sourceUrl'
     | 'title'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly categorizedArticles: BunruiKata.ObjectSet;
-    readonly governingRule: $SingleLinkAccessor<YakuwariRule>;
-    readonly hostingGraph: $SingleLinkAccessor<KotobaDatomicGraph>;
-    readonly sourceFeed: $SingleLinkAccessor<ShuuzouGenkai>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly classifiedArticles: BunruiKata.ObjectSet;
+    readonly governedArticles: HenshuuProfile.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly scopedArticles: ShuuzouGenkai.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BodyExcerpt'
+     *   display name: 'BodyDigest'
      */
-    readonly bodyExcerpt: $PropType['string'] | undefined;
+    readonly bodyDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -86,6 +98,12 @@ export namespace KijiHenshuu {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'PublishedAt'
      */
     readonly publishedAt: $PropType['timestamp'] | undefined;
@@ -95,6 +113,18 @@ export namespace KijiHenshuu {
      *   display name: 'RelevanceScore'
      */
     readonly relevanceScore: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceUrl'
+     */
+    readonly sourceUrl: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -143,8 +173,8 @@ export interface KijiHenshuu extends $ObjectTypeDefinition {
     strictProps: KijiHenshuu.StrictProps;
     requiredProps: 'entityId';
     apiName: 'KijiHenshuu';
-    description: 'A single news article ingested from a collection source and stored in the Datomic graph.';
-    displayName: 'Article Record';
+    description: 'A news article record managed through the Hermes editorial pipeline, carrying classification, scoring, and publication state.';
+    displayName: 'Kiji Henshuu (Edited Article)';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -152,16 +182,17 @@ export interface KijiHenshuu extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      categorizedArticles: $ObjectMetadata.Link<BunruiKata, true>;
-      governingRule: $ObjectMetadata.Link<YakuwariRule, false>;
-      hostingGraph: $ObjectMetadata.Link<KotobaDatomicGraph, false>;
-      sourceFeed: $ObjectMetadata.Link<ShuuzouGenkai, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      classifiedArticles: $ObjectMetadata.Link<BunruiKata, true>;
+      governedArticles: $ObjectMetadata.Link<HenshuuProfile, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      scopedArticles: $ObjectMetadata.Link<ShuuzouGenkai, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -170,9 +201,15 @@ export interface KijiHenshuu extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BodyExcerpt'
+       *   display name: 'BodyDigest'
        */
-      bodyExcerpt: $PropertyDef<'string', 'nullable', 'single'>;
+      bodyDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -212,6 +249,12 @@ export interface KijiHenshuu extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'PublishedAt'
        */
       publishedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
@@ -221,6 +264,18 @@ export interface KijiHenshuu extends $ObjectTypeDefinition {
        *   display name: 'RelevanceScore'
        */
       relevanceScore: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceUrl'
+       */
+      sourceUrl: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

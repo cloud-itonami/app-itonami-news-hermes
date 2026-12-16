@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { KijiHenshuu } from './KijiHenshuu.js';
-import type { HenshuuProfile } from './HenshuuProfile.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,24 +17,38 @@ import type {
 
 export namespace ShuuzouGenkai {
   export type PropertyKeys =
+    | 'boundaryLabel'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'feedUrl'
     | 'governanceStatus'
-    | 'isActive'
-    | 'lastPolledAt'
-    | 'sourceName'
+    | 'isEnforced'
+    | 'maxDepth'
+    | 'ontologyVerificationState'
+    | 'rateLimitPerHour'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly collectedArticles: KijiHenshuu.ObjectSet;
-    readonly drivingProfile: $SingleLinkAccessor<HenshuuProfile>;
+    readonly collectionBoundaries: $SingleLinkAccessor<KijiHenshuu>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'BoundaryLabel'
+     */
+    readonly boundaryLabel: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -63,33 +76,39 @@ export namespace ShuuzouGenkai {
     /**
      *   property status: active
      *
-     *   display name: 'FeedUrl'
-     */
-    readonly feedUrl: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'IsEnforced'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly isEnforced: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastPolledAt'
+     *   display name: 'MaxDepth'
      */
-    readonly lastPolledAt: $PropType['timestamp'] | undefined;
+    readonly maxDepth: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceName'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly sourceName: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RateLimitPerHour'
+     */
+    readonly rateLimitPerHour: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -132,8 +151,8 @@ export interface ShuuzouGenkai extends $ObjectTypeDefinition {
     strictProps: ShuuzouGenkai.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ShuuzouGenkai';
-    description: 'An upstream RSS or Atom feed that Hermes polls for new articles.';
-    displayName: 'Collection Source';
+    description: 'A boundary definition that constrains the scope of feed collection and source ingestion for the Hermes pipeline.';
+    displayName: 'Shuuzou Genkai (Collection Boundary)';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -141,19 +160,30 @@ export interface ShuuzouGenkai extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      collectedArticles: $ObjectMetadata.Link<KijiHenshuu, true>;
-      drivingProfile: $ObjectMetadata.Link<HenshuuProfile, false>;
+      collectionBoundaries: $ObjectMetadata.Link<KijiHenshuu, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'BoundaryLabel'
+       */
+      boundaryLabel: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -181,33 +211,39 @@ export interface ShuuzouGenkai extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FeedUrl'
-       */
-      feedUrl: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'IsEnforced'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isEnforced: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastPolledAt'
+       *   display name: 'MaxDepth'
        */
-      lastPolledAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      maxDepth: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceName'
+       *   display name: 'OntologyVerificationState'
        */
-      sourceName: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RateLimitPerHour'
+       */
+      rateLimitPerHour: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace collectFeedSource {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    boundaryLabel: {
+      displayName: 'BoundaryLabel';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -35,34 +47,40 @@ export namespace collectFeedSource {
       nullable: false;
       type: 'string';
     };
-    feedUrl: {
-      displayName: 'FeedUrl';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
-      multiplicity: false;
-      nullable: false;
-      type: 'boolean';
-    };
-    lastPolledAt: {
-      displayName: 'LastPolledAt';
+    isEnforced: {
+      displayName: 'IsEnforced';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'boolean';
     };
-    sourceName: {
-      displayName: 'SourceName';
+    maxDepth: {
+      displayName: 'MaxDepth';
       multiplicity: false;
       nullable: false;
+      type: 'integer';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    rateLimitPerHour: {
+      displayName: 'RateLimitPerHour';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -80,9 +98,13 @@ export namespace collectFeedSource {
   };
 
   /**
-   * Register or update an RSS/Atom feed source for Hermes collection.
+   * Triggers feed collection within a ShuuzouGenkai boundary, respecting rate limits and depth constraints.
    */
   export interface Params {
+    readonly boundaryLabel: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -91,15 +113,17 @@ export namespace collectFeedSource {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly feedUrl: ActionParam.PrimitiveType<'string'>;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive: ActionParam.PrimitiveType<'boolean'>;
+    readonly isEnforced?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly lastPolledAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly maxDepth: ActionParam.PrimitiveType<'integer'>;
 
-    readonly sourceName: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly rateLimitPerHour: ActionParam.PrimitiveType<'integer'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +133,7 @@ export namespace collectFeedSource {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Register or update an RSS/Atom feed source for Hermes collection.
+     * Triggers feed collection within a ShuuzouGenkai boundary, respecting rate limits and depth constraints.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: collectFeedSource.Params,
@@ -124,28 +148,31 @@ export namespace collectFeedSource {
 }
 
 /**
- * Register or update an RSS/Atom feed source for Hermes collection.
+ * Triggers feed collection within a ShuuzouGenkai boundary, respecting rate limits and depth constraints.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} boundaryLabel
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} feedUrl
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isActive
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastPolledAt]
- * @param {ActionParam.PrimitiveType<"string">} sourceName
+ * @param {ActionParam.PrimitiveType<"boolean">} [isEnforced]
+ * @param {ActionParam.PrimitiveType<"integer">} maxDepth
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"integer">} rateLimitPerHour
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface collectFeedSource extends ActionDefinition<collectFeedSource.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'collectFeedSource';
-    description: 'Register or update an RSS/Atom feed source for Hermes collection.';
+    description: 'Triggers feed collection within a ShuuzouGenkai boundary, respecting rate limits and depth constraints.';
     displayName: 'Collect Feed Source';
     modifiedEntities: {
       ShuuzouGenkai: {
